@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06T07:24:48.321Z",
+  "updated_at": "2026-12-06T20:25:55.794Z",
   "cards": [
     {
       "id": "base1-1",
@@ -7,11 +7,11 @@
       "name": "Alakazam",
       "set": "Base Set",
       "image": "https://assets.tcgdex.net/en/base/base1/1",
-      "observed_at": "2026-12-06T07:24:48.321Z",
+      "observed_at": "2026-12-06T20:25:55.794Z",
       "tcgplayer_variants": [
         {
           "variant": "holofoil",
-          "guide_usd": 75.81
+          "guide_usd": 75.91
         }
       ],
       "cardmarket_guide_eur": 62.52
@@ -22,7 +22,7 @@
       "name": "Blastoise",
       "set": "Base Set",
       "image": "https://assets.tcgdex.net/en/base/base1/2",
-      "observed_at": "2026-12-06T07:24:48.321Z",
+      "observed_at": "2026-12-06T20:25:55.794Z",
       "tcgplayer_variants": [
         {
           "variant": "holofoil",
@@ -37,11 +37,11 @@
       "name": "Charizard",
       "set": "Base Set",
       "image": "https://assets.tcgdex.net/en/base/base1/4",
-      "observed_at": "2026-12-06T07:24:48.321Z",
+      "observed_at": "2026-12-06T20:25:55.794Z",
       "tcgplayer_variants": [
         {
           "variant": "holofoil",
-          "guide_usd": 907.27
+          "guide_usd": 961.06
         }
       ],
       "cardmarket_guide_eur": 394.16
@@ -52,7 +52,7 @@
       "name": "Gyarados",
       "set": "Base Set",
       "image": "https://assets.tcgdex.net/en/base/base1/6",
-      "observed_at": "2026-12-06T07:24:48.321Z",
+      "observed_at": "2026-12-06T20:25:55.794Z",
       "tcgplayer_variants": [
         {
           "variant": "holofoil",
@@ -67,11 +67,11 @@
       "name": "Magneton",
       "set": "Base Set",
       "image": "https://assets.tcgdex.net/en/base/base1/9",
-      "observed_at": "2026-12-06T07:24:48.321Z",
+      "observed_at": "2026-12-06T20:25:55.794Z",
       "tcgplayer_variants": [
         {
           "variant": "holofoil",
-          "guide_usd": 30.15
+          "guide_usd": 31.43
         }
       ],
       "cardmarket_guide_eur": 26.91
@@ -82,11 +82,11 @@
       "name": "Nidoking",
       "set": "Base Set",
       "image": "https://assets.tcgdex.net/en/base/base1/11",
-      "observed_at": "2026-12-06T07:24:48.321Z",
+      "observed_at": "2026-12-06T20:25:55.794Z",
       "tcgplayer_variants": [
         {
           "variant": "holofoil",
-          "guide_usd": 39.32
+          "guide_usd": 41.46
         }
       ],
       "cardmarket_guide_eur": 32.16
@@ -97,7 +97,7 @@
       "name": "Ninetales",
       "set": "Base Set",
       "image": "https://assets.tcgdex.net/en/base/base1/12",
-      "observed_at": "2026-12-06T07:24:48.321Z",
+      "observed_at": "2026-12-06T20:25:55.794Z",
       "tcgplayer_variants": [
         {
           "variant": "holofoil",
@@ -112,11 +112,11 @@
       "name": "Poliwrath",
       "set": "Base Set",
       "image": "https://assets.tcgdex.net/en/base/base1/13",
-      "observed_at": "2026-12-06T07:24:48.321Z",
+      "observed_at": "2026-12-06T20:25:55.794Z",
       "tcgplayer_variants": [
         {
           "variant": "holofoil",
-          "guide_usd": 33.33
+          "guide_usd": 34.31
         }
       ],
       "cardmarket_guide_eur": 31.41
@@ -127,11 +127,11 @@
       "name": "Raichu",
       "set": "Base Set",
       "image": "https://assets.tcgdex.net/en/base/base1/14",
-      "observed_at": "2026-12-06T07:24:48.321Z",
+      "observed_at": "2026-12-06T20:25:55.794Z",
       "tcgplayer_variants": [
         {
           "variant": "holofoil",
-          "guide_usd": 68.51
+          "guide_usd": 71.11
         }
       ],
       "cardmarket_guide_eur": 51.56
@@ -142,7 +142,7 @@
       "name": "Venusaur",
       "set": "Base Set",
       "image": "https://assets.tcgdex.net/en/base/base1/15",
-      "observed_at": "2026-12-06T07:24:48.321Z",
+      "observed_at": "2026-12-06T20:25:55.794Z",
       "tcgplayer_variants": [
         {
           "variant": "holofoil",
@@ -157,7 +157,7 @@
       "name": "Zapdos",
       "set": "Base Set",
       "image": "https://assets.tcgdex.net/en/base/base1/16",
-      "observed_at": "2026-12-06T07:24:48.321Z",
+      "observed_at": "2026-12-06T20:25:55.794Z",
       "tcgplayer_variants": [
         {
           "variant": "holofoil",
