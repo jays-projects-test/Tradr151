@@ -163,4 +163,27 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (ValueError, RuntimeError, OSError) as exc:
+        # An upstream outage must never replace valid published history.
+        # Keep its original timestamp so stale data is not presented as fresh.
+        try:
+            cached = json.loads(DEST.read_text(encoding="utf-8"))
+            series = cached["series"]
+            for asset in ("pokemon", "bitcoin", "sp500"):
+                points = series[asset]
+                if len(points) < 8 or points[0][0][:7] != "2021-09":
+                    raise ValueError("Invalid cached baseline for " + asset)
+                if any(not parse_date(p[0]) or not isinstance(p[1], (int, float)) or not 0 < p[1] < 1e12 for p in points):
+                    raise ValueError("Invalid cached observations for " + asset)
+            if not cached.get("updated_at"):
+                raise ValueError("Missing cached timestamp")
+        except (OSError, ValueError, KeyError, TypeError, IndexError) as cache_exc:
+            raise RuntimeError("Upstream history unavailable and no valid cache") from cache_exc
+        print("::warning::Historical source unavailable; retaining last verified history dated " + cached["updated_at"] + ": " + str(exc).replace("\n", " "))
+        summary = os.environ.get("GITHUB_STEP_SUMMARY")
+        if summary:
+            with open(summary, "a", encoding="utf-8") as out:
+                out.write("### Historical data refresh deferred\n\nLast verified dataset retained: " + cached["updated_at"] + "\n\n")
+
