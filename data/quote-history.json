@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16T23:59:16.137Z",
+  "updated_at": "2026-12-17T05:44:19.351Z",
   "observations": [
     {
       "card_id": "en:base1-1",
@@ -5724,6 +5724,204 @@
       "currency": "EUR",
       "price": 38.09,
       "observed_at": "2026-12-16T05:53:57.660Z"
+    },
+    {
+      "card_id": "en:base1-1",
+      "name": "Alakazam",
+      "provider": "TCGplayer via TCGdex",
+      "variant": "holofoil",
+      "currency": "USD",
+      "price": 75.97,
+      "observed_at": "2026-12-17T05:44:19.351Z"
+    },
+    {
+      "card_id": "en:base1-1",
+      "name": "Alakazam",
+      "provider": "Cardmarket via TCGdex",
+      "variant": "market_guide",
+      "currency": "EUR",
+      "price": 56.42,
+      "observed_at": "2026-12-17T05:44:19.351Z"
+    },
+    {
+      "card_id": "en:base1-2",
+      "name": "Blastoise",
+      "provider": "TCGplayer via TCGdex",
+      "variant": "holofoil",
+      "currency": "USD",
+      "price": 234.04,
+      "observed_at": "2026-12-17T05:44:19.351Z"
+    },
+    {
+      "card_id": "en:base1-2",
+      "name": "Blastoise",
+      "provider": "Cardmarket via TCGdex",
+      "variant": "market_guide",
+      "currency": "EUR",
+      "price": 151.42,
+      "observed_at": "2026-12-17T05:44:19.351Z"
+    },
+    {
+      "card_id": "en:base1-4",
+      "name": "Charizard",
+      "provider": "TCGplayer via TCGdex",
+      "variant": "holofoil",
+      "currency": "USD",
+      "price": 991.32,
+      "observed_at": "2026-12-17T05:44:19.351Z"
+    },
+    {
+      "card_id": "en:base1-4",
+      "name": "Charizard",
+      "provider": "Cardmarket via TCGdex",
+      "variant": "market_guide",
+      "currency": "EUR",
+      "price": 375.08,
+      "observed_at": "2026-12-17T05:44:19.351Z"
+    },
+    {
+      "card_id": "en:base1-6",
+      "name": "Gyarados",
+      "provider": "TCGplayer via TCGdex",
+      "variant": "holofoil",
+      "currency": "USD",
+      "price": 50.01,
+      "observed_at": "2026-12-17T05:44:19.351Z"
+    },
+    {
+      "card_id": "en:base1-6",
+      "name": "Gyarados",
+      "provider": "Cardmarket via TCGdex",
+      "variant": "market_guide",
+      "currency": "EUR",
+      "price": 21.02,
+      "observed_at": "2026-12-17T05:44:19.351Z"
+    },
+    {
+      "card_id": "en:base1-9",
+      "name": "Magneton",
+      "provider": "TCGplayer via TCGdex",
+      "variant": "holofoil",
+      "currency": "USD",
+      "price": 30.86,
+      "observed_at": "2026-12-17T05:44:19.351Z"
+    },
+    {
+      "card_id": "en:base1-9",
+      "name": "Magneton",
+      "provider": "Cardmarket via TCGdex",
+      "variant": "market_guide",
+      "currency": "EUR",
+      "price": 26.28,
+      "observed_at": "2026-12-17T05:44:19.351Z"
+    },
+    {
+      "card_id": "en:base1-11",
+      "name": "Nidoking",
+      "provider": "TCGplayer via TCGdex",
+      "variant": "holofoil",
+      "currency": "USD",
+      "price": 42.84,
+      "observed_at": "2026-12-17T05:44:19.351Z"
+    },
+    {
+      "card_id": "en:base1-11",
+      "name": "Nidoking",
+      "provider": "Cardmarket via TCGdex",
+      "variant": "market_guide",
+      "currency": "EUR",
+      "price": 31.4,
+      "observed_at": "2026-12-17T05:44:19.351Z"
+    },
+    {
+      "card_id": "en:base1-12",
+      "name": "Ninetales",
+      "provider": "TCGplayer via TCGdex",
+      "variant": "holofoil",
+      "currency": "USD",
+      "price": 35.48,
+      "observed_at": "2026-12-17T05:44:19.351Z"
+    },
+    {
+      "card_id": "en:base1-12",
+      "name": "Ninetales",
+      "provider": "Cardmarket via TCGdex",
+      "variant": "market_guide",
+      "currency": "EUR",
+      "price": 17.82,
+      "observed_at": "2026-12-17T05:44:19.351Z"
+    },
+    {
+      "card_id": "en:base1-13",
+      "name": "Poliwrath",
+      "provider": "TCGplayer via TCGdex",
+      "variant": "holofoil",
+      "currency": "USD",
+      "price": 35.04,
+      "observed_at": "2026-12-17T05:44:19.351Z"
+    },
+    {
+      "card_id": "en:base1-13",
+      "name": "Poliwrath",
+      "provider": "Cardmarket via TCGdex",
+      "variant": "market_guide",
+      "currency": "EUR",
+      "price": 31.36,
+      "observed_at": "2026-12-17T05:44:19.351Z"
+    },
+    {
+      "card_id": "en:base1-14",
+      "name": "Raichu",
+      "provider": "TCGplayer via TCGdex",
+      "variant": "holofoil",
+      "currency": "USD",
+      "price": 69.66,
+      "observed_at": "2026-12-17T05:44:19.351Z"
+    },
+    {
+      "card_id": "en:base1-14",
+      "name": "Raichu",
+      "provider": "Cardmarket via TCGdex",
+      "variant": "market_guide",
+      "currency": "EUR",
+      "price": 51.66,
+      "observed_at": "2026-12-17T05:44:19.351Z"
+    },
+    {
+      "card_id": "en:base1-15",
+      "name": "Venusaur",
+      "provider": "TCGplayer via TCGdex",
+      "variant": "holofoil",
+      "currency": "USD",
+      "price": 139.22,
+      "observed_at": "2026-12-17T05:44:19.351Z"
+    },
+    {
+      "card_id": "en:base1-15",
+      "name": "Venusaur",
+      "provider": "Cardmarket via TCGdex",
+      "variant": "market_guide",
+      "currency": "EUR",
+      "price": 125.18,
+      "observed_at": "2026-12-17T05:44:19.351Z"
+    },
+    {
+      "card_id": "en:base1-16",
+      "name": "Zapdos",
+      "provider": "TCGplayer via TCGdex",
+      "variant": "holofoil",
+      "currency": "USD",
+      "price": 55.94,
+      "observed_at": "2026-12-17T05:44:19.351Z"
+    },
+    {
+      "card_id": "en:base1-16",
+      "name": "Zapdos",
+      "provider": "Cardmarket via TCGdex",
+      "variant": "market_guide",
+      "currency": "EUR",
+      "price": 40.81,
+      "observed_at": "2026-12-17T05:44:19.351Z"
     }
   ]
 }
