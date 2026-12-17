@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-17T00:03:46.861008+00:00",
+  "updated_at": "2026-12-17T05:50:23.537758+00:00",
   "assets": {
     "bitcoin": {
       "symbol": "BTC-USD",
-      "value_usd": 43965.7,
-      "change_7d": -6.21,
-      "change_30d": -32.25,
+      "value_usd": 44954.64,
+      "change_7d": -4.1,
+      "change_30d": -30.73,
       "as_of": "2026-12-17",
       "source": "Yahoo Finance chart",
       "points": [
@@ -267,10 +267,10 @@
         ],
         [
           "2026-12-17",
-          43965.7
+          44954.64
         ]
       ],
-      "market_cap_usd": 885817074911
+      "market_cap_usd": 904943321039
     },
     "sp500": {
       "symbol": "^GSPC",
