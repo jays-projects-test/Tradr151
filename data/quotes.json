@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T13:53:39.123Z",
+  "updated_at": "2026-12-22T22:59:23.071Z",
   "cards": [
     {
       "id": "base1-1",
@@ -7,11 +7,11 @@
       "name": "Alakazam",
       "set": "Base Set",
       "image": "https://assets.tcgdex.net/en/base/base1/1",
-      "observed_at": "2026-12-22T13:53:39.123Z",
+      "observed_at": "2026-12-22T22:59:23.071Z",
       "tcgplayer_variants": [
         {
           "variant": "holofoil",
-          "guide_usd": 73.28
+          "guide_usd": 73.41
         }
       ],
       "cardmarket_guide_eur": 56.42
@@ -22,7 +22,7 @@
       "name": "Blastoise",
       "set": "Base Set",
       "image": "https://assets.tcgdex.net/en/base/base1/2",
-      "observed_at": "2026-12-22T13:53:39.123Z",
+      "observed_at": "2026-12-22T22:59:23.071Z",
       "tcgplayer_variants": [
         {
           "variant": "holofoil",
@@ -37,11 +37,11 @@
       "name": "Charizard",
       "set": "Base Set",
       "image": "https://assets.tcgdex.net/en/base/base1/4",
-      "observed_at": "2026-12-22T13:53:39.123Z",
+      "observed_at": "2026-12-22T22:59:23.071Z",
       "tcgplayer_variants": [
         {
           "variant": "holofoil",
-          "guide_usd": 1000.69
+          "guide_usd": 1019.67
         }
       ],
       "cardmarket_guide_eur": 375.08
@@ -52,11 +52,11 @@
       "name": "Gyarados",
       "set": "Base Set",
       "image": "https://assets.tcgdex.net/en/base/base1/6",
-      "observed_at": "2026-12-22T13:53:39.123Z",
+      "observed_at": "2026-12-22T22:59:23.071Z",
       "tcgplayer_variants": [
         {
           "variant": "holofoil",
-          "guide_usd": 52.55
+          "guide_usd": 52.65
         }
       ],
       "cardmarket_guide_eur": 21.02
@@ -67,11 +67,11 @@
       "name": "Magneton",
       "set": "Base Set",
       "image": "https://assets.tcgdex.net/en/base/base1/9",
-      "observed_at": "2026-12-22T13:53:39.123Z",
+      "observed_at": "2026-12-22T22:59:23.071Z",
       "tcgplayer_variants": [
         {
           "variant": "holofoil",
-          "guide_usd": 30.41
+          "guide_usd": 30
         }
       ],
       "cardmarket_guide_eur": 26.28
@@ -82,7 +82,7 @@
       "name": "Nidoking",
       "set": "Base Set",
       "image": "https://assets.tcgdex.net/en/base/base1/11",
-      "observed_at": "2026-12-22T13:53:39.123Z",
+      "observed_at": "2026-12-22T22:59:23.071Z",
       "tcgplayer_variants": [
         {
           "variant": "holofoil",
@@ -97,11 +97,11 @@
       "name": "Ninetales",
       "set": "Base Set",
       "image": "https://assets.tcgdex.net/en/base/base1/12",
-      "observed_at": "2026-12-22T13:53:39.123Z",
+      "observed_at": "2026-12-22T22:59:23.071Z",
       "tcgplayer_variants": [
         {
           "variant": "holofoil",
-          "guide_usd": 35.01
+          "guide_usd": 31.73
         }
       ],
       "cardmarket_guide_eur": 17.82
@@ -112,11 +112,11 @@
       "name": "Poliwrath",
       "set": "Base Set",
       "image": "https://assets.tcgdex.net/en/base/base1/13",
-      "observed_at": "2026-12-22T13:53:39.123Z",
+      "observed_at": "2026-12-22T22:59:23.071Z",
       "tcgplayer_variants": [
         {
           "variant": "holofoil",
-          "guide_usd": 34.57
+          "guide_usd": 34.73
         }
       ],
       "cardmarket_guide_eur": 31.36
@@ -127,11 +127,11 @@
       "name": "Raichu",
       "set": "Base Set",
       "image": "https://assets.tcgdex.net/en/base/base1/14",
-      "observed_at": "2026-12-22T13:53:39.123Z",
+      "observed_at": "2026-12-22T22:59:23.071Z",
       "tcgplayer_variants": [
         {
           "variant": "holofoil",
-          "guide_usd": 71.46
+          "guide_usd": 71.37
         }
       ],
       "cardmarket_guide_eur": 51.66
@@ -142,7 +142,7 @@
       "name": "Venusaur",
       "set": "Base Set",
       "image": "https://assets.tcgdex.net/en/base/base1/15",
-      "observed_at": "2026-12-22T13:53:39.123Z",
+      "observed_at": "2026-12-22T22:59:23.071Z",
       "tcgplayer_variants": [
         {
           "variant": "holofoil",
@@ -157,11 +157,11 @@
       "name": "Zapdos",
       "set": "Base Set",
       "image": "https://assets.tcgdex.net/en/base/base1/16",
-      "observed_at": "2026-12-22T13:53:39.123Z",
+      "observed_at": "2026-12-22T22:59:23.071Z",
       "tcgplayer_variants": [
         {
           "variant": "holofoil",
-          "guide_usd": 55.68
+          "guide_usd": 55.46
         }
       ],
       "cardmarket_guide_eur": 40.81
