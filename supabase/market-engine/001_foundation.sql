@@ -17,13 +17,14 @@ create table public.tradr_market_printings (
 create table public.tradr_market_provider_ids (
   provider text not null,
   provider_card_id text not null,
+  provider_variant text not null,
   printing_id uuid not null references public.tradr_market_printings(id),
   attribution text not null check (attribution in ('exact','shared','unknown')),
   verified_at timestamptz,
-  primary key(provider,provider_card_id,printing_id),
+  primary key(provider,provider_card_id,provider_variant,printing_id),
   check (attribution <> 'exact' or verified_at is not null)
 );
-create unique index tradr_provider_exact_mapping on public.tradr_market_provider_ids(provider,provider_card_id) where attribution='exact';
+create unique index tradr_provider_exact_mapping on public.tradr_market_provider_ids(provider,provider_card_id,provider_variant) where attribution='exact';
 create index tradr_provider_printing_idx on public.tradr_market_provider_ids(printing_id);
 create table public.tradr_market_sales (
   id uuid primary key default gen_random_uuid(),
