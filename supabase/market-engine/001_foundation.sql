@@ -31,7 +31,12 @@ create table public.tradr_market_sales (
   marketplace text not null,
   marketplace_sale_id text not null check (length(btrim(marketplace_sale_id)) > 0),
   provider text not null,
+  provider_sale_id text not null,
+  provider_ingested_at timestamptz,
+  provider_updated_at timestamptz,
   source_url text,
+  sale_type text not null check (sale_type in ('auction','fixed_price','best_offer_accepted','other_verified')),
+  grade_qualifier text,
   attribution text not null check (attribution in ('exact','shared','unknown')),
   grader text not null check (grader=upper(grader)),
   grade numeric(3,1),
@@ -46,7 +51,8 @@ create table public.tradr_market_sales (
   check ((gbp_rate is null and fx_date is null and fx_source is null) or (gbp_rate is not null and fx_date is not null and fx_source is not null)),
   check (currency<>'GBP' or gbp_rate is null or gbp_rate=1),
   check (fx_date is null or fx_date=(sold_at at time zone 'UTC')::date),
-  unique (marketplace,marketplace_sale_id)
+  unique (marketplace,marketplace_sale_id),
+  unique (provider,provider_sale_id)
 );
 create index tradr_sales_printing_grade_date_idx on public.tradr_market_sales(printing_id,grader,grade,sold_at desc);
 create index tradr_sales_psa10_exact_idx on public.tradr_market_sales(sold_at desc,printing_id) where grader='PSA' and grade=10 and attribution='exact';
