@@ -10,10 +10,11 @@ function saveManual(e){
   const form=e.currentTarget,values=new FormData(form);
   const get=key=>String(values.get(key)||'').trim();
   const name=get('name'),setName=get('set')||'Unknown set',localId=get('number')||'—',language=get('language')||'en',edition=get('edition'),grade=get('grade')||'Raw';
-  const quantity=Number(get('quantity')),cost=Number(get('cost'));
+  const quantity=Number(get('quantity')),entered=Number(get('cost'));
+  const cost=window.TradrCurrency.convert(entered,form.dataset.costCurrency||'GBP','GBP');
   if(!name)throw Error('Enter a Pokémon or card name.');
   if(!Number.isInteger(quantity)||quantity<1||quantity>10000)throw Error('Enter a valid quantity.');
-  if(!Number.isFinite(cost)||cost<0||cost>10000000)throw Error('Enter a valid paid price.');
+  if(cost===null||!Number.isFinite(cost)||cost<0||cost>10000000)throw Error('Enter a valid paid price.');
   const bridge=window.TradrBridge;
   if(!bridge)throw Error('Portfolio is loading. Please retry.');
   const w=bridge.getWorkspace();
@@ -31,7 +32,20 @@ function saveManual(e){
   status(existing?'Updated '+name+' in your portfolio.':'Added '+name+' to your portfolio.');
  }catch(err){status(err.message,true);}
 }
+function syncCostInput(){
+ const form=$('portfolioManualForm'),input=form?.querySelector('[name="cost"]'),label=$('manualCostLabel');if(!input||!label)return;
+ const next=window.TradrCurrency.get(),prev=form.dataset.costCurrency||'GBP';
+ const amount=input.value.trim()===''?null:Number(input.value);
+ const converted=amount===null?null:window.TradrCurrency.convert(amount,prev,next);
+ if(prev!==next&&amount!==null&&!Number.isFinite(converted)){
+  label.textContent='Price paid per card ('+prev+' · FX unavailable)';
+  return;
+ }
+ if(prev!==next&&amount!==null)input.value=converted.toFixed(2);
+ form.dataset.costCurrency=next;label.textContent='Price paid per card ('+next+')';
+}
 function init(){
+ syncCostInput();window.addEventListener('tradr:currency',syncCostInput);
  $('portfolioManualForm')?.addEventListener('submit',saveManual);
  $('portfolioManualToggle')?.addEventListener('click',()=>{
   const form=$('portfolioManualForm');
@@ -47,15 +61,7 @@ function init(){
  $('closeAboutTradr')?.addEventListener('click',()=>$('aboutTradrDialog').close());
  $('aboutTradrDialog')?.addEventListener('click',e=>{if(e.target===$('aboutTradrDialog'))e.target.close()});
  $('settingsSignIn')?.addEventListener('click',()=>$('authButton')?.click());
- const preferred=$('settingsCurrency');
- if(preferred){
-  preferred.value=localStorage.getItem('tradr151_currency')==='GBP'?'GBP':'USD';
-  preferred.addEventListener('change',()=>{
-   const target=document.querySelector('[data-currency="'+preferred.value+'"]');
-   target?.click();
-   if(!target?.classList.contains('selected'))preferred.value=document.querySelector('[data-currency].selected')?.dataset.currency||'USD';
-  });
- }
+
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
