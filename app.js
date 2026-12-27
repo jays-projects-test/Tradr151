@@ -1,7 +1,11 @@
 const $ = id => document.getElementById(id);
 const STORAGE='tradr151_workspace_v1', CONFIG='tradr151_config_v1';
 const blank=()=>({cards:{},watchlist:[],portfolio:{},comps:{}});
-let workspace=readJson(STORAGE,blank()); let config={url:'https://fhibcwfsptiqacsphiek.supabase.co',key:"sb_publishable_t29uHv88-UO671pKFEQ8GQ_dSRKW8nt",...readJson(CONFIG,{})}; let db=null,user=null,current=null;
+const DEFAULT_CLOUD={url:"https://myjfyfculzfzhvlaylec.supabase.co",key:"sb_publishable_a_jC7aDLUIynLaqSINofgg_00Lnkm3Z"};
+const savedCloud=readJson(CONFIG,{});
+// Move only the retired Tradr151 default to the new backend; retain unrelated custom settings.
+let config=(!Object.hasOwn(savedCloud,'url')||savedCloud.url.replace(/\/$/,'')==='https://fhibcwfsptiqacsphiek.supabase.co')?{...DEFAULT_CLOUD}:{...DEFAULT_CLOUD,...savedCloud};
+let workspace=readJson(STORAGE,blank()); let db=null,user=null,current=null;
 window.TradrMarketConfig=()=>({url:config.url,key:config.key});
 function readJson(key,fallback){try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}}
 function saveLocal(){localStorage.setItem(STORAGE,JSON.stringify(workspace));refreshCounts();window.dispatchEvent(new Event("tradr:changed"))}
