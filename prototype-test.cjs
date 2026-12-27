@@ -1,0 +1,25 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const html=fs.readFileSync(path.join(__dirname,'prototype.html'),'utf8');
+const source=html.match(/<script>([\s\S]*)<\/script>/)[1];
+const elements={},handlers={},storage={};
+const el=id=>(elements[id]??={innerHTML:"",textContent:"",value:"",lastElementChild:{scrollIntoView(){}},isConnected:true,children:[],replaceChildren(){this.children=[]},append(c){this.children.push(c)}});
+const document={getElementById:el,addEventListener(type,handler){handlers[type]=handler},createElement(){return {textContent:""}}};
+const context=vm.createContext({document,localStorage:{getItem:k=>storage[k]??null,setItem:(k,v)=>storage[k]=v},URL,AbortSignal,fetch:async()=>({ok:true,json:async()=>[{name:"Pikachu <test>",id:"test-id"}]})});
+vm.runInContext(source,context);
+const run=s=>vm.runInContext(s,context), click=dataset=>handlers.click({target:{closest:()=>({dataset})}});
+(async()=>{
+assert.equal(run("median([1,9,3,5])"),4);assert.equal(run("median([])"),null);
+assert.equal(run("metrics('demo-1',7).count"),7);assert.equal(run("metrics('demo-1',30).count"),30);assert.equal(run("metrics('demo-1',90).count"),90);assert.equal(run("metrics('missing',30).change"),null);
+assert.equal(run("sales.length"),1086);
+assert.match(el("view").innerHTML,/Markets ranked by movement/);
+click({period:"7"});assert.equal((el("view").innerHTML.match(/class="bar"/g)||[]).length,7);
+click({watch:"demo-1"});click({tab:"Watchlist"});assert.match(el("view").innerHTML,/Charizard/);assert.equal(JSON.parse(storage["tradr151-poc-v1"]).watch[0],"demo-1");
+click({tab:"Portfolio"});el("holdingCard").value="demo-1";el("qty").value="2";el("cost").value="50";await handlers.submit({target:{id:"holdingForm"},preventDefault(){}});assert.match(el("view").innerHTML,/£100.00/);assert.equal(JSON.parse(storage["tradr151-poc-v1"]).holdings.length,1);
+el("qty").value="-1";await handlers.submit({target:{id:"holdingForm"},preventDefault(){}});assert.equal(JSON.parse(storage["tradr151-poc-v1"]).holdings.length,1);
+click({remove:"0"});assert.equal(JSON.parse(storage["tradr151-poc-v1"]).holdings.length,0);
+click({tab:"Gems"});assert.equal((el("view").innerHTML.match(/<tbody><tr>|<\/tr><tr>/g)||[]).length,3);
+click({tab:"Catalogue"});el("query").value="Pikachu";await handlers.submit({target:{id:"catalogForm"},preventDefault(){}});assert.equal(el("catalogResults").children[0].textContent,"Pikachu <test> · test-id");
+context.fetch=async()=>{throw Error("offline")};await handlers.submit({target:{id:"catalogForm"},preventDefault(){}});assert.match(el("catalogResults").textContent,/Catalogue unavailable/);
+assert.equal(run("esc('<script>')"),"&lt;script&gt;");
+console.log("PASS: market metrics, sample counts, missing data, rendering, watchlist, persisted holdings, validation, removal, gems, mocked catalogue and offline fallback.");
+})().catch(e=>{console.error(e);process.exit(1)});
