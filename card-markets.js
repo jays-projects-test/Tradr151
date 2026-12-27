@@ -4,10 +4,7 @@
  'use strict';
  const $=id=>document.getElementById(id);
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
- const abbreviate=n=>{
-  if(n===null||n===undefined||!Number.isFinite(+n))return '—';
-  return '$'+(n>=1e12?(n/1e12).toFixed(2)+'T':n>=1e9?(n/1e9).toFixed(2)+'B':n>=1e6?(n/1e6).toFixed(2)+'M':Math.round(n).toLocaleString('en-US'));
- };
+ const abbreviate=n=>window.TradrCurrency.format(n,'USD',{compact:true});
  let data=null,marketFilter='all',salesFilter='all';
  let financial=null;
  const marketName=id=>({pokemon:'Pokémon',bitcoin:'Bitcoin',sp500:'S&P 500',onepiece:'One Piece',magic:'Magic',yugioh:'Yu-Gi-Oh!',dragonball:'Dragon Ball',lorcana:'Disney Lorcana',weiss:'Weiss Schwarz',digimon:'Digimon',sports:'Sports cards'})[id]||id;
@@ -65,6 +62,7 @@
    });
  }
  async function init(){
+   window.addEventListener('tradr:currency',()=>{primary();extra();records()});
    document.querySelectorAll('[data-extra-market]').forEach(b=>b.addEventListener('click',()=>{marketFilter=b.dataset.extraMarket;extra()}));
    document.querySelectorAll('[data-record-filter]').forEach(b=>b.addEventListener('click',()=>{salesFilter=b.dataset.recordFilter;records()}));
    try{
