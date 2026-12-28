@@ -130,9 +130,10 @@ async function initSupabase(){
     });authSubscription=sub.data.subscription;
   }catch(e){if(generation===connectionEpoch){console.warn('Cloud unavailable',e);msg('connectionLabel','Cloud unavailable • local storage')}}
 }
+function authRedirect(){return config.url===DEFAULT_CLOUD.url?'https://jays-projects-test.github.io/Tradr151/':location.href.split(/[?#]/)[0]}
 function updateAuth(){msg('connectionLabel',user?`Signed in • ${user.email}`:'Guest • local storage');msg('authButton',user?'Sign out':'Sign in')}
 $('authButton').addEventListener('click',async()=>{if(user&&db){const client=db;const {error}=await client.auth.signOut();if(error){alert('Sign-out failed. Please try again.');return}if(db===client)selectWorkspace(null);return}if(!db){changeTab('settings');alert('Connect Supabase in Settings before sign-in.');return}$('authDialog').showModal()});
-$('authForm').addEventListener('submit',async e=>{e.preventDefault();if(e.submitter?.value==='cancel'){$('authDialog').close();return}try{if(!db)throw Error('Cloud is not connected');const email=$('authEmail').value.trim();const redirect=config.url===DEFAULT_CLOUD.url?'https://jays-projects-test.github.io/tradr151/':location.href.split(/[?#]/)[0];let {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:redirect}});if(error)throw error;msg('authStatus','Check your email for the sign-in link.');}catch(e){msg('authStatus',`Sign-in failed: ${e.message}`)}});
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();if(e.submitter?.value==='cancel'){$('authDialog').close();return}try{if(!db)throw Error('Cloud is not connected');const email=$('authEmail').value.trim();const redirect=authRedirect();let {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:redirect}});if(error)throw error;msg('authStatus','Check your email for the sign-in link.');}catch(e){msg('authStatus',`Sign-in failed: ${e.message}`)}});
 function pushCloud(){
   if(!db||!user||!cloudReady)return Promise.resolve();
   const epoch=scopeEpoch,client=db,id=user.id,savedRevision=revision,payload=JSON.parse(JSON.stringify(workspace));
