@@ -90,7 +90,10 @@ async function importFile(event){
  const file=event.target.files?.[0];if(!file)return;
  try{
   if(file.size>5*1024*1024)throw Error('Please import a CSV under 5 MB.');
+  const epoch=window.TradrBridge?.getWorkspaceEpoch();
+  if(epoch===undefined)throw Error('Portfolio is still loading. Please try again.');
   const text=await file.text();
+  if(epoch!==window.TradrBridge?.getWorkspaceEpoch())throw Error('Account changed while importing; choose the file again.');
   const {output,problems}=readPortfolioCSV(text);
   if(!output.length)throw Error(problems.slice(0,3).join('; ')||'No valid cards were found.');
   if(output.length>10000)throw Error('Maximum 10,000 cards per import.');
