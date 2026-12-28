@@ -11,3 +11,5 @@ test('queued save cancelled after identity changes',async()=>{const {s,run}=setu
 test('project scopes are distinct for same account',()=>{const {s,run}=setup();run('selectWorkspace({id:"A"});workspace.cards.a=1;persistScoped();config.url="https://other.supabase.co";selectWorkspace({id:"A"})');assert.deepEqual(Object.keys(s.workspace.cards),[])});
 
 test('dirty cache survives reauthentication without overwriting remote',async()=>{const {s,run}=setup();const c=fake(s,{A:{payload:{...blank(),cards:{remote:1}}}});run('selectWorkspace({id:"A"});workspace.cards.unsynced=1;markDirty(true);persistScoped();selectWorkspace(null);selectWorkspace({id:"A"})');await run('pullCloud()');assert.deepEqual(Object.keys(s.workspace.cards),['unsynced']);await run('pushCloud()');assert.equal(c.writes.length,0)});
+
+test('new-project magic links use reachable case-sensitive Pages path',()=>{const {run}=setup();assert.equal(run('authRedirect()'),'https://jays-projects-test.github.io/Tradr151/')});
