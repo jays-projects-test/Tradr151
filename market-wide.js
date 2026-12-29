@@ -4,13 +4,8 @@
 const el=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
 const DAY=86400000;
-let board=null,universe=null,period='week',currency=localStorage.getItem('tradr151_currency')==='GBP'?'GBP':'USD',usdGbp=null,activeCard=null,activeVariant=null,modalNonce=0;
-const money=n=>{
- if(!Number.isFinite(Number(n))||n===null)return '—';
- if(currency==='GBP'&&!(usdGbp>0))return 'FX unavailable';
- const amount=currency==='GBP'?Number(n)*usdGbp:Number(n);
- return new Intl.NumberFormat('en-GB',{style:'currency',currency,maximumFractionDigits:2}).format(amount);
-};
+let board=null,universe=null,period='week',activeCard=null,activeVariant=null,modalNonce=0;
+const money=n=>window.TradrCurrency.format(n,'USD');
 const number=n=>Number.isFinite(Number(n))?new Intl.NumberFormat('en-GB').format(Number(n)):'—';
 const pct=n=>Number.isFinite(n)?(n>=0?'+':'')+n.toFixed(1)+'%':'—';
 const median=a=>{if(!a.length)return null;let vals=[...a].sort((a,b)=>a-b);const i=Math.floor(vals.length/2);return vals.length%2?vals[i]:(vals[i-1]+vals[i])/2};
@@ -77,7 +72,7 @@ function renderBoard(){
  const leaders=el('universeLeaders');
  if(leaders)leaders.innerHTML=(board?.leaders||[]).length?board.leaders.slice(0,8).map((r,i)=>row(r,{rank:i+1})).join(''):
  '<div class="board-empty">Awaiting current market-guide prices.</div>';
- document.querySelectorAll('[data-currency]').forEach(b=>b.classList.toggle('selected',b.dataset.currency===currency));
+
  document.querySelectorAll('[data-wide-period]').forEach(b=>b.classList.toggle('selected',b.dataset.widePeriod===period));
 }
 async function loadBoard(){
@@ -87,16 +82,6 @@ async function loadBoard(){
  }catch(e){console.warn('Market-wide feed unavailable:',e.message);}
  renderBoard();
  if(activeCard)drawDetail();
-}
-async function loadFX(){
- try{
-   const r=await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=GBP',{cache:'no-cache'});
-   if(!r.ok)throw Error('FX HTTP '+r.status);
-   const p=await r.json();usdGbp=Number(p.rates?.GBP);
-   if(!(usdGbp>0))throw Error('Invalid FX response');
- }catch(e){console.warn('FX unavailable',e.message);usdGbp=null;}
- if(currency==='GBP'&&!(usdGbp>0))currency='USD';
- renderBoard();if(activeCard)drawDetail();
 }
 async function loadUniverse(){
  if(universe)return universe;
@@ -128,7 +113,7 @@ function chart(points){
  const min=Math.min(...vals),max=Math.max(...vals),span=max-min||1;
  const coords=vals.map((v,i)=>[18+i*(672/(vals.length-1)),145-(v-min)/span*114]);
  const line=coords.map(p=>p.join(',')).join(' ');
- return '<svg class="marketLineChart" viewBox="0 0 710 175" role="img" aria-label="Historical market guide price chart"><line x1="15" x2="695" y1="145" y2="145" stroke="#2c3d4e"/><polyline points="'+line+'" stroke="#3bb8fa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><text x="18" y="164" fill="#8ba4b5" font-size="11">'+esc(points[0][0])+'</text><text x="692" y="164" text-anchor="end" fill="#8ba4b5" font-size="11">'+esc(points.at(-1)[0])+'</text></svg>';
+ return '<svg class="marketLineChart" viewBox="0 0 710 175" role="img" aria-label="Historical market guide price chart in '+window.TradrCurrency.get()+'"><line x1="15" x2="695" y1="145" y2="145" stroke="#2c3d4e"/><polyline points="'+line+'" stroke="#3bb8fa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><text x="18" y="164" fill="#8ba4b5" font-size="11">'+esc(points[0][0])+'</text><text x="692" y="164" text-anchor="end" fill="#8ba4b5" font-size="11">'+esc(points.at(-1)[0])+'</text></svg><p class="muted small">Range: '+money(min)+' – '+money(max)+'</p>';
 }
 async function fetchProviderMetrics(productId,variant){
  const conf=window.TradrMarketConfig?.();
@@ -147,18 +132,13 @@ async function fetchProviderMetrics(productId,variant){
    return {listings,sales};
  }catch(e){console.info('Verified sales/listings feed not yet available',e.message);return null;}
 }
-function convertedProviderAmount(value,from){
- if(from===currency)return +value;
- if(from==='USD'&&currency==='GBP'&&usdGbp>0)return +value*usdGbp;
- if(from==='GBP'&&currency==='USD'&&usdGbp>0)return +value/usdGbp;
- return null;
-}
+function convertedProviderAmount(value,from){return window.TradrCurrency.convert(value,from)}
 function panelMetrics(metrics){
  const listings=(metrics?.listings||[]).filter(x=>x.grade==='raw'&&x.region==='US').map(x=>convertedProviderAmount(x.price,x.currency)).filter(Number.isFinite);
  const sales=(metrics?.sales||[]).filter(x=>x.grade==='raw'&&x.region==='US').map(x=>convertedProviderAmount(x.sold_price,x.currency)).filter(Number.isFinite);
  const psa=(metrics?.sales||[]).filter(x=>String(x.grade||'').toLowerCase().replace(/[\s_-]/g,'')==='psa10'&&x.region==='US').map(x=>convertedProviderAmount(x.sold_price,x.currency)).filter(Number.isFinite);
  const latest=(metrics?.sales||[]).filter(x=>x.grade==='raw'&&x.region==='US').sort((a,b)=>b.sold_at.localeCompare(a.sold_at))[0];
- const fmtAmt=n=>n===null?'—':new Intl.NumberFormat('en-GB',{style:'currency',currency,maximumFractionDigits:2}).format(n);
+ const fmtAmt=n=>window.TradrCurrency.format(n,window.TradrCurrency.get());
  return {listingAvg:listings.length?fmtAmt(listings.reduce((a,b)=>a+b,0)/listings.length):'—',
  soldAvg:sales.length?fmtAmt(sales.reduce((a,b)=>a+b,0)/sales.length):'—',
  psaAvg:psa.length?fmtAmt(psa.reduce((a,b)=>a+b,0)/psa.length):'—',
@@ -202,7 +182,7 @@ function drawDetail(){
  '</div><div class="signal-card"><div><span class="market-kicker">TRADR RESEARCH SIGNAL</span><h3>'+signal+'</h3><p>'+signalExplanation+'</p></div><span class="signalChip">'+(verifiedEvidence?'Preliminary':historicalEvidence?'Guide only':'Not rated')+'</span></div>'+
  '<div class="card-chart-title"><b>Market price history</b><small>Daily US market guide</small></div>'+chart(points)+
  '<div class="card-bottom-controls"><button type="button" class="primary" id="marketAddPortfolio">Add to portfolio</button><button type="button" class="secondary" id="marketAddWatchlist">Add to watchlist</button></div>'+
- '<p class="detailFootnote">GBP values convert US market figures. UK sale prices and PSA 10 averages appear only when verified matching records are available.</p>';
+ '<p class="detailFootnote">Displayed amounts use current reference FX rates; US market figures are not local UK sales. UK sale prices and PSA 10 averages appear only when verified matching records are available.</p>';
  const sel=el('marketCardVariant');sel?.addEventListener('change',()=>{
    activeVariant=sel.value;drawDetail();loadSpecificMetrics();
  });
@@ -254,10 +234,7 @@ async function searchProducts(){
 }
 function init(){
  document.querySelectorAll('[data-wide-period]').forEach(b=>b.addEventListener('click',()=>{period=b.dataset.widePeriod;renderBoard()}));
- document.querySelectorAll('[data-currency]').forEach(b=>b.addEventListener('click',()=>{
-   if(b.dataset.currency==='GBP'&&!(usdGbp>0)){alert('GBP exchange rate is unavailable. Please try again when FX returns.');return;}
-   currency=b.dataset.currency;localStorage.setItem('tradr151_currency',currency);renderBoard();if(activeCard)drawDetail();
- }));
+ window.addEventListener('tradr:currency',()=>{renderBoard();if(activeCard)drawDetail()});
  el('marketProductSearchButton')?.addEventListener('click',searchProducts);
  el('marketProductSearch')?.addEventListener('keydown',e=>{if(e.key==='Enter')searchProducts()});
  document.addEventListener('click',e=>{
@@ -266,9 +243,9 @@ function init(){
  });
  el('closeMarketCard')?.addEventListener('click',()=>el('marketCardDialog')?.close());
  el('marketCardDialog')?.addEventListener('close',()=>{activeCard=null;activeVariant=null;modalNonce++});
- loadBoard();loadFX();
+ loadBoard();
  // The dashboard checks new published data hourly. Upstream TCGCSV only refreshes daily.
- setInterval(()=>{loadBoard();loadFX()},3600000);
+ setInterval(loadBoard,3600000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadBoard()});
 }
 window.TradrMarket={openCard};

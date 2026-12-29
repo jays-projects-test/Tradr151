@@ -50,7 +50,7 @@ const button=(item)=>{
  const label=(mode==='gaps'&&gap!==null)?'Pricing gap '+gap.toFixed(1)+'%':change!==null?'7D '+pct(change):'Pricing gap '+(gap||0).toFixed(1)+'%';
  const status=mode==='gaps'?'neutral':change!==null&&change<0?'drop':change!==null&&change>0?'rise':'neutral';
  const image=product.img?.startsWith('https://')?'<img loading="lazy" src="'+escape(product.img)+'" alt="">':'<span class="gem-img-placeholder"></span>';
- return '<button type="button" class="gem-candidate" data-gem-product="'+Number(id)+'" data-gem-variant="'+escape(variant)+'">'+image+'<span class="gem-candidate-main"><b>'+escape(product.name)+'</b><small>'+escape(product.set)+' · '+escape(variant)+'</small><small>'+escape(asOf)+'</small></span><span class="gem-candidate-stats"><b>$'+price.toFixed(2)+'</b><em class="'+status+'">'+label+'</em></span></button>';
+ return '<button type="button" class="gem-candidate" data-gem-product="'+Number(id)+'" data-gem-variant="'+escape(variant)+'">'+image+'<span class="gem-candidate-main"><b>'+escape(product.name)+'</b><small>'+escape(product.set)+' · '+escape(variant)+'</small><small>'+escape(asOf)+'</small></span><span class="gem-candidate-stats"><b>'+window.TradrCurrency.format(price,'USD')+'</b><em class="'+status+'">'+label+'</em></span></button>';
 };
 function render(){
  document.querySelectorAll('[data-gem-filter]').forEach(b=>b.classList.toggle('selected',b.dataset.gemFilter===mode));
@@ -109,6 +109,7 @@ async function search(){
  }catch(e){host.textContent=e.message;}
 }
 function init(){
+ window.addEventListener('tradr:currency',()=>{if(loaded)render()});
  $('gemSearchButton')?.addEventListener('click',search);
  $('gemSearchInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')search()});
  $('gemRefreshButton')?.addEventListener('click',refresh);
