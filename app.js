@@ -1,10 +1,14 @@
 const $ = id => document.getElementById(id);
 const STORAGE='tradr151_workspace_v1', CONFIG='tradr151_config_v1';
 const blank=()=>({cards:{},watchlist:[],portfolio:{},comps:{}});
-let workspace=readJson(STORAGE,blank()); let config={url:'https://fhibcwfsptiqacsphiek.supabase.co',key:"sb_publishable_t29uHv88-UO671pKFEQ8GQ_dSRKW8nt",...readJson(CONFIG,{})}; let db=null,user=null,current=null;
+const DEFAULT_CLOUD={url:"https://myjfyfculzfzhvlaylec.supabase.co",key:"sb_publishable_a_jC7aDLUIynLaqSINofgg_00Lnkm3Z"};
+const savedCloud=readJson(CONFIG,{});
+// Move only the retired Tradr151 default to the new backend; retain unrelated custom settings.
+let config=(!Object.hasOwn(savedCloud,'url')||savedCloud.url.replace(/\/$/,'')==='https://fhibcwfsptiqacsphiek.supabase.co')?{...DEFAULT_CLOUD}:{...DEFAULT_CLOUD,...savedCloud};
+let workspace=blank(); let db=null,user=null,current=null;
 window.TradrMarketConfig=()=>({url:config.url,key:config.key});
 function readJson(key,fallback){try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}}
-function saveLocal(){localStorage.setItem(STORAGE,JSON.stringify(workspace));refreshCounts();window.dispatchEvent(new Event("tradr:changed"))}
+function saveLocal(){revision++;if(user)markDirty(true);persistScoped();refreshCounts();window.dispatchEvent(new Event("tradr:changed"))}
 function msg(el,s){$(el).textContent=s}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const money=(n,c='GBP')=>window.TradrCurrency.format(n,c,{empty:'No data'});
@@ -29,7 +33,7 @@ msg('searchStatus',`${cards.length} catalogue matches displayed. Select the corr
 }catch(e){msg('searchStatus',`Search unavailable: ${e.message}. Check your network and try again.`)}}
 $('searchButton').addEventListener('click',searchCards);$('search').addEventListener('keydown',e=>{if(e.key==='Enter')searchCards()});
 $('photoInput').addEventListener('change',async e=>{
-  const f=e.target.files?.[0];if(!f)return;
+  const f=e.target.files?.[0],epoch=scopeEpoch;if(!f)return;
   if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>5_500_000){
     msg('photoStatus','Use a JPEG, PNG or WebP under 5 MB.');return;
   }
@@ -39,7 +43,8 @@ $('photoInput').addEventListener('change',async e=>{
   if(!db||!user){msg('photoStatus','Photo loaded. Sign in to use AI card identification, or search manually.');return;}
   try{
     msg('photoStatus','AI is examining your card...');
-    const session=(await db.auth.getSession()).data.session;
+    const client=db, accountId=user.id, requestConfig={...config}; const session=(await client.auth.getSession()).data.session;
+    if(!validScope(epoch,client,accountId))return;
     if(!session?.access_token)throw Error('Session expired. Please sign in again.');
     const encoded=await new Promise((resolve,reject)=>{
       const reader=new FileReader();
@@ -47,12 +52,14 @@ $('photoInput').addEventListener('change',async e=>{
       reader.onload=()=>resolve(String(reader.result).split(',')[1]||'');
       reader.readAsDataURL(f);
     });
-    const response=await fetch(config.url+'/functions/v1/identify-card',{
+    if(!validScope(epoch,client,accountId))return;
+    const response=await fetch(requestConfig.url+'/functions/v1/identify-card',{
       method:'POST',
-      headers:{'Content-Type':'application/json',apikey:config.key,Authorization:'Bearer '+session.access_token},
+      headers:{'Content-Type':'application/json',apikey:requestConfig.key,Authorization:'Bearer '+session.access_token},
       body:JSON.stringify({imageBase64:encoded,mimeType:f.type})
     });
     const data=await response.json();
+    if(!validScope(epoch,client,accountId))return;
     if(data.error==='ai_not_configured'){msg('photoStatus','AI service is installed, but the Gemini API key still needs to be added to Supabase. Manual search is available.');return;}
     if(!response.ok)throw Error(data.message||data.error||'Recognition unavailable');
     const card=data.result||{};
@@ -61,9 +68,9 @@ $('photoInput').addEventListener('change',async e=>{
     const number=card.printedNumber?' · #'+card.printedNumber:'';
     msg('photoStatus','Possible match: '+card.name+number+'. Verify the language, set, edition and finish in the results below.');
     await searchCards();
-  }catch(error){msg('photoStatus','AI identification unavailable: '+error.message+'. You can still search manually.');}
+  }catch(error){if(epoch!==scopeEpoch)return;msg('photoStatus','AI identification unavailable: '+error.message+'. You can still search manually.');}
 });
-async function openCard(c){if(c.provider==='TCGCSV' && window.TradrMarket?.openCard){window.TradrMarket.openCard(c.tcgplayerId);return;}current=c;changeTab('detail');msg('detailName',c.name);msg('detailSet',c.setName);msg('detailMeta',`${c.language.toUpperCase()} · card ${c.localId||'—'} · ${c.id}`);$('detailImage').innerHTML=makeCardImage(c);msg('snapshotSource','Loading available prices…');if(c.provider==='Manual'||c.provider==='CSV'){msg('snapshotSource','Added from your collection · matching market prices are not yet linked');setCard(current);renderDetail();return;}try{const data=await fetchJSON(`https://api.tcgdex.net/v2/${c.language}/cards/${encodeURIComponent(c.id)}`);current={...c,...itemFromSearch({...data,set:data.set||{name:c.setName}},c.language),pricing:data.pricing||null};current.setName=data.set?.name||c.setName;current.image=data.image||c.image;msg('detailSet',current.setName);$('detailImage').innerHTML=makeCardImage(current);msg('snapshotSource','Market price guide · converted to your selected currency using reference FX rates');}catch(e){msg('snapshotSource',`Card pricing unavailable (${e.message}); manual GBP sold comps still work`)}setCard(current);renderDetail()}
+async function openCard(c){const epoch=scopeEpoch;if(c.provider==='TCGCSV' && window.TradrMarket?.openCard){window.TradrMarket.openCard(c.tcgplayerId);return;}current=c;changeTab('detail');msg('detailName',c.name);msg('detailSet',c.setName);msg('detailMeta',`${c.language.toUpperCase()} · card ${c.localId||'—'} · ${c.id}`);$('detailImage').innerHTML=makeCardImage(c);msg('snapshotSource','Loading available prices…');if(c.provider==='Manual'||c.provider==='CSV'){msg('snapshotSource','Added from your collection · matching market prices are not yet linked');setCard(current);renderDetail();return;}try{const data=await fetchJSON(`https://api.tcgdex.net/v2/${c.language}/cards/${encodeURIComponent(c.id)}`);if(epoch!==scopeEpoch||current!==c)return;current={...c,...itemFromSearch({...data,set:data.set||{name:c.setName}},c.language),pricing:data.pricing||null};current.setName=data.set?.name||c.setName;current.image=data.image||c.image;msg('detailSet',current.setName);$('detailImage').innerHTML=makeCardImage(current);msg('snapshotSource','Market price guide · converted to your selected currency using reference FX rates');}catch(e){if(epoch!==scopeEpoch||current!==c)return;msg('snapshotSource',`Card pricing unavailable (${e.message}); manual GBP sold comps still work`)}setCard(current);renderDetail()}
 function providerQuotes(c){const p=c.pricing||{};let tc=p.tcgplayer||{},cm=p.cardmarket||{};let price=null,kind='';for(let k of ['holofoil','holo','normal','reverseHolofoil','reverse','firstEditionHolofoil']){if(tc[k]?.marketPrice!=null){price=tc[k].marketPrice;kind=k;break}}
 if(price===null){for(let v of Object.entries(tc)){if(v[1]?.marketPrice!=null){price=v[1].marketPrice;kind=v[0];break}}}
 let eu=cm.avg??cm.trend??cm.avg7??null;return {usd:price,usdVariant:kind,eur:eu}}
@@ -88,17 +95,66 @@ function costDisplay(cost){const amount=window.TradrCurrency.convert(cost,'GBP')
 function renderList(type){let entries=type==='watchlist'?workspace.watchlist:Object.keys(workspace.portfolio);let dest=$(type==='watchlist'?'watchlistItems':'portfolioItems');if(!entries.length){dest.innerHTML='<div class="listEmpty">No cards saved yet. Search for a card to get started.</div>';return}dest.innerHTML=entries.filter(k=>workspace.cards[k]).map(k=>{let c=workspace.cards[k],m=metricsFor(k,'raw');return `<div class="listEntry">${c.image?`<img src="${escapeHtml(cardImageSrc(c))}" alt="">`:''}<div class="grow"><h4>${escapeHtml(c.name)}</h4><p>${escapeHtml(c.setName)} · ${escapeHtml(c.localId)} · ${escapeHtml(workspace.portfolio[k]?.grade||c.grade||'Raw')} · ${m.count?`Sold median: ${money(m.median)}`:'No sales valuation'}</p></div>${type==='portfolio'?`<label class="small">Qty <input data-qty="${escapeHtml(k)}" type="number" min="1" max="9999" value="${workspace.portfolio[k].quantity}" style="width:65px"></label><label class="small">Paid/card ${window.TradrCurrency.get()} <input data-cost="${escapeHtml(k)}" type="number" min="0" step=".01" value="${costDisplay(workspace.portfolio[k].cost)}" data-cost-factor="${window.TradrCurrency.convert(1,'GBP')??''}" ${window.TradrCurrency.convert(1,'GBP')===null?'disabled placeholder="FX unavailable"':''} style="width:90px"></label>`:''}<button class="secondary" data-open="${escapeHtml(k)}">Research</button><button class="secondary" data-remove="${escapeHtml(k)}">Remove</button></div>`}).join('');dest.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openCard(workspace.cards[b.dataset.open]));dest.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{let k=b.dataset.remove;if(type==='watchlist')workspace.watchlist=workspace.watchlist.filter(v=>v!==k);else delete workspace.portfolio[k];saveLocal();pushCloud();renderList(type)});dest.querySelectorAll('[data-qty],[data-cost]').forEach(el=>el.onchange=()=>{let k=el.dataset.qty||el.dataset.cost;if(el.dataset.qty)workspace.portfolio[k].quantity=Math.max(1,Math.floor(Number(el.value)||1));else {const factor=Number(el.dataset.costFactor),value=Number(el.value);if(!el.value.trim()||!(factor>0)||!Number.isFinite(value)||value<0){renderList(type);return}workspace.portfolio[k].cost=Math.round(value/factor*100)/100;}saveLocal();pushCloud()})}
 function scan(){let keys=Object.keys(workspace.cards);let ranked=keys.map(k=>({key:k,...signalFor(k)})).filter(v=>v.score!==null).sort((a,b)=>b.score-a.score);$('scannerResults').innerHTML=ranked.length?ranked.map(v=>{let c=workspace.cards[v.key];return `<div class="listEntry"><div class="grow"><h4>${escapeHtml(c.name)} · ${escapeHtml(c.setName)}</h4><p>${v.label} · Score ${v.score}/100 · ${v.confidence} confidence · ${v.metrics.count} sold observations</p></div><button class="secondary" data-open="${escapeHtml(v.key)}">View</button></div>`}).join(''):'<div class="listEmpty">No eligible cards yet. Save at least five raw sold comps (three recent) for one or more cards to start screening.</div>';$('scannerResults').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openCard(workspace.cards[b.dataset.open]))}
 $('scanButton').addEventListener('click',scan);
-function saveFile(name,data){const b=new Blob([data],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)}$('exportButton').onclick=()=>saveFile('tradr151-backup.json',JSON.stringify(workspace,null,2));$('importFile').onchange=async e=>{try{let file=e.target.files?.[0];if(!file)return;let data=JSON.parse(await file.text());if(!data||typeof data.cards!=='object'||!Array.isArray(data.watchlist)||typeof data.portfolio!=='object'||typeof data.comps!=='object')throw Error('Unrecognized backup format');workspace=data;saveLocal();pushCloud();alert('Workspace imported')}catch(e){alert('Import failed: '+e.message)}};
+function saveFile(name,data){const b=new Blob([data],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)}$('exportButton').onclick=()=>saveFile('tradr151-backup.json',JSON.stringify(workspace,null,2));$('importFile').onchange=async e=>{try{let file=e.target.files?.[0],epoch=scopeEpoch;if(!file)return;let data=JSON.parse(await file.text());if(epoch!==scopeEpoch)throw Error('Account changed while importing; choose the file again.');if(!data||typeof data.cards!=='object'||!Array.isArray(data.watchlist)||typeof data.portfolio!=='object'||typeof data.comps!=='object')throw Error('Unrecognized backup format');workspace=data;saveLocal();pushCloud();alert('Workspace imported')}catch(e){alert('Import failed: '+e.message)}};
 $('supaUrl').value=config.url||'';$('supaKey').value=config.key||'';
 $('saveSettings').addEventListener('click',async()=>{let url=$('supaUrl').value.trim(),key=$('supaKey').value.trim();if(url&&!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(url)){alert('Enter a valid Supabase project URL.');return}if(/service.role|service_role|sb_secret_/i.test(key)){alert('Never use a secret/service-role key here.');return}config={url:url.replace(/\/$/,''),key};localStorage.setItem(CONFIG,JSON.stringify(config));await initSupabase();alert('Settings saved')});
-async function initSupabase(){if(!config.url||!config.key){db=null;user=null;msg('connectionLabel','Guest • local storage');return}try{const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');db=createClient(config.url,config.key);const {data}=await db.auth.getUser();user=data.user||null;updateAuth();db.auth.onAuthStateChange(async (_event,session)=>{let old=user?.id;user=session?.user||null;updateAuth();if(user&&user.id!==old)await pullCloud()});if(user)await pullCloud()}catch(e){console.warn(e);msg('connectionLabel','Cloud unavailable • local storage')}}
+// BEGIN SCOPED AUTH
+// A legacy unscoped workspace may belong to a different person. Never import it automatically.
+let scopeEpoch=0, connectionEpoch=0, revision=0, cloudReady=false, authSubscription=null, writeQueue=Promise.resolve();
+function workspaceKey(account=null){return STORAGE+':v2:'+encodeURIComponent(config.url||'local')+':'+(account?'user:'+encodeURIComponent(account.id):'guest')}
+let activeWorkspaceKey=workspaceKey();
+function scopeDirty(){try{return localStorage.getItem(activeWorkspaceKey+':dirty')==='1'}catch{return true}}
+function markDirty(value){try{localStorage.setItem(activeWorkspaceKey+':dirty',value?'1':'0')}catch(e){console.warn('Local sync marker failed',e)}}
+function persistScoped(){try{localStorage.setItem(activeWorkspaceKey,JSON.stringify(workspace))}catch(e){console.warn('Local save failed',e)}}
+function selectWorkspace(account,force=false){
+  const next=workspaceKey(account);user=account;
+  if(!force&&next===activeWorkspaceKey){updateAuth();return false}
+  scopeEpoch++;revision=0;cloudReady=false;writeQueue=Promise.resolve();activeWorkspaceKey=next;
+  workspace=readJson(next,blank());current=null;
+  for(const id of ['salesInput','search','photoInput','importFile','salesCsv','portfolioCsv']){const el=$(id);if(el)el.value=''}
+  for(const id of ['results','photoPreview','detailImage','priceGrid','trendChart','advancedIndicators','scannerResults']){const el=$(id);if(el)el.innerHTML=''}
+  for(const id of ['detailName','detailSet','detailMeta','snapshotSource','photoStatus','salesFeedback','importStatus']){const el=$(id);if(el)el.textContent=''}
+  changeTab('discover');renderList('watchlist');renderList('portfolio');refreshCounts();updateAuth();window.dispatchEvent(new Event('tradr:changed'));return true;
+}
+function validScope(epoch,client,accountId){return epoch===scopeEpoch&&db===client&&user?.id===accountId}
+async function initSupabase(){
+  const generation=++connectionEpoch;authSubscription?.unsubscribe();authSubscription=null;db=null;selectWorkspace(null,true);
+  if(!config.url||!config.key)return;
+  try{
+    const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');if(generation!==connectionEpoch)return;
+    const client=createClient(config.url,config.key);db=client;
+    const {data}=await client.auth.getUser();if(generation!==connectionEpoch||db!==client)return;
+    selectWorkspace(data?.user||null);if(user)void pullCloud();
+    const sub=client.auth.onAuthStateChange((_event,session)=>{
+      if(generation!==connectionEpoch||db!==client)return;
+      if(selectWorkspace(session?.user||null)&&user){const epoch=scopeEpoch,id=user.id;setTimeout(()=>{if(validScope(epoch,client,id))void pullCloud()},0)}
+    });authSubscription=sub.data.subscription;
+  }catch(e){if(generation===connectionEpoch){console.warn('Cloud unavailable',e);msg('connectionLabel','Cloud unavailable • local storage')}}
+}
+function authRedirect(){return config.url===DEFAULT_CLOUD.url?'https://jays-projects-test.github.io/Tradr151/':location.href.split(/[?#]/)[0]}
 function updateAuth(){msg('connectionLabel',user?`Signed in • ${user.email}`:'Guest • local storage');msg('authButton',user?'Sign out':'Sign in')}
-$('authButton').addEventListener('click',async()=>{if(user&&db){await db.auth.signOut();user=null;updateAuth();return}if(!config.url||!config.key){changeTab('settings');alert('Configure Supabase in Settings before sign-in.');return}$('authDialog').showModal()});
-$('authForm').addEventListener('submit',async e=>{e.preventDefault();if(e.submitter?.value==='cancel'){$('authDialog').close();return}try{const email=$('authEmail').value.trim();let {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:location.href.split('#')[0]}});if(error)throw error;msg('authStatus','Check your email for the sign-in link.');}catch(e){msg('authStatus',`Sign-in failed: ${e.message}`)}});
-async function pushCloud(){if(!db||!user)return;const {error}=await db.from('workspaces').upsert({user_id:user.id,payload:workspace,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)console.warn('Cloud save failed',error)}
-async function pullCloud(){if(!db||!user)return;const {data,error}=await db.from('workspaces').select('payload').eq('user_id',user.id).maybeSingle();if(error){console.warn('Cloud read failed',error);return}if(data?.payload){workspace=data.payload;saveLocal()}else await pushCloud()}
+$('authButton').addEventListener('click',async()=>{if(user&&db){const client=db;const {error}=await client.auth.signOut();if(error){alert('Sign-out failed. Please try again.');return}if(db===client)selectWorkspace(null);return}if(!db){changeTab('settings');alert('Connect Supabase in Settings before sign-in.');return}$('authDialog').showModal()});
+$('authForm').addEventListener('submit',async e=>{e.preventDefault();if(e.submitter?.value==='cancel'){$('authDialog').close();return}try{if(!db)throw Error('Cloud is not connected');const email=$('authEmail').value.trim();const redirect=authRedirect();let {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:redirect}});if(error)throw error;msg('authStatus','Check your email for the sign-in link.');}catch(e){msg('authStatus',`Sign-in failed: ${e.message}`)}});
+function pushCloud(){
+  if(!db||!user||!cloudReady)return Promise.resolve();
+  const epoch=scopeEpoch,client=db,id=user.id,savedRevision=revision,payload=JSON.parse(JSON.stringify(workspace));
+  writeQueue=writeQueue.catch(()=>{}).then(async()=>{if(!validScope(epoch,client,id)||!cloudReady)return;try{const {error}=await client.from('workspaces').upsert({user_id:id,payload,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)throw error;if(validScope(epoch,client,id)&&revision===savedRevision)markDirty(false)}catch(e){if(validScope(epoch,client,id)){cloudReady=false;msg('connectionLabel','Cloud save failed • local copy retained');console.warn('Cloud save failed',e)}}});return writeQueue;
+}
+async function pullCloud(){
+  if(!db||!user)return;
+  const epoch=scopeEpoch,client=db,id=user.id,startingRevision=revision;cloudReady=false;
+  try{const {data,error}=await client.from('workspaces').select('payload').eq('user_id',id).maybeSingle();
+    if(!validScope(epoch,client,id))return;
+    if(error)throw error;
+    if(revision!==startingRevision||startingRevision!==0||scopeDirty()){msg('connectionLabel','Cloud sync paused • local changes retained; export backup before signing in again');return}
+    if(data?.payload){workspace=data.payload;current=null;persistScoped();refreshCounts();renderList('watchlist');renderList('portfolio');window.dispatchEvent(new Event('tradr:changed'))}
+    cloudReady=true;updateAuth();
+  }catch(e){if(validScope(epoch,client,id)){msg('connectionLabel','Cloud read failed • local copy retained');console.warn('Cloud read failed',e)}}
+}
+
+// END SCOPED AUTH
 refreshCounts();initSupabase();
 
-window.TradrBridge={getWorkspace:()=>workspace,getCurrent:()=>current,save:()=>{saveLocal();pushCloud();if(current)renderDetail()},openCard,changeTab,metricsFor,signalFor,cardKey};
+window.TradrBridge={getWorkspace:()=>workspace,getWorkspaceEpoch:()=>scopeEpoch,getCurrent:()=>current,save:()=>{saveLocal();pushCloud();if(current)renderDetail()},openCard,changeTab,metricsFor,signalFor,cardKey};
 window.addEventListener('tradr:currency',e=>{if(current)renderDetail(true);renderList('watchlist');const active=document.activeElement;if(e.detail.reason==='rates'&&active?.matches('#portfolioItems input'))active.addEventListener('blur',()=>renderList('portfolio'),{once:true});else renderList('portfolio')});
 window.dispatchEvent(new Event("tradr:ready"));
